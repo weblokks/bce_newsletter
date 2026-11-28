@@ -1,0 +1,9 @@
+ausgaben/_build/
+werkzeug/qa/
+werkzeug/fonts/
+werkzeug/out/
+werkzeug/antrag.html
+werkzeug/photo_stub.jpg
+__pycache__/
+.DS_Store
+werkzeug/*.pdf

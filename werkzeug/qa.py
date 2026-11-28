@@ -27,7 +27,14 @@ def lint(path):
 
 async def shots(path):
     stem = path.stem
-    photo = (HERE/'photo_stub.jpg').read_bytes(); logo = (HERE/'bce-logo-header.png').read_bytes()
+    stub = HERE/'photo_stub.jpg'
+    if not stub.exists():
+        from PIL import Image
+        Image.new('RGB', (1200, 800), (150, 140, 130)).save(stub)
+    logo_f = HERE/'bce-logo-header.png'
+    if not logo_f.exists():
+        logo_f = HERE.parent/'assets'/'bce-logo-header.png'
+    photo = stub.read_bytes(); logo = logo_f.read_bytes()
     async with async_playwright() as p:
         br = await p.chromium.launch()
         async def run(name, w, images=True, js=None, mobile=False):

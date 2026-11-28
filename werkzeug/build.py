@@ -16,6 +16,14 @@ Aufruf:
 import base64, pathlib, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).parent
+
+
+def find_asset(name):
+    """Datei in werkzeug/ oder im Repo-Ordner assets/ suchen."""
+    for d in (HERE, HERE.parent / "assets"):
+        if (d / name).exists():
+            return d / name
+    return HERE / name
 SITE = "https://bcerfurt.de"
 ASSETS = f"{SITE}/newsletter"          # Web-Versionen (nur wenn WEB_PAGES)
 # Bilder und .ics liegen im GitHub-Repo weblokks/bce_newsletter (oeffentlich, Ordner assets/)
@@ -25,15 +33,19 @@ ICS_URL = f"{IMG_BASE}/mitgliederversammlung-2026.ics"
 UE40_ICS_URL = f"{IMG_BASE}/ue40-landesfinale-2026.ics"
 SENDER = "vorstand@bcerfurt.de"
 
+ANTRAG_PDF = "2026-12-antrag-satzungsaenderung-kinderschutz.pdf"
+# Antrag liegt im CMS (hochgeladen am 16.11.2026, Fassung mit „Gesamter Vorstand“)
+ANTRAG_URL = "https://cms.p-ww8cu3.project.space/assets/c90998e8-76f8-4006-a12d-afca0c433fca"
+
 # ---------- Ausgaben (je eine E-Mail) ----------
 # rewe: (gesammelt, Ziel, Stand) je Ausgabe, damit alte Ausgaben beim Neubau unveraendert bleiben
 ISSUES = {
     "einladung": dict(
         slug="2026-10-einladung-mitgliederversammlung",
-        file="BCE_2026-10_Einladung-Mitgliederversammlung",
-        campaign="2026-10-einladung-mv",
+        file="BCE_2026-11_Einladung-Mitgliederversammlung",
+        campaign="2026-11-einladung-mv",
         subject="Einladung zur Mitgliederversammlung am 5. Dezember",
-        preheader="Samstag, 10 Uhr im LSB. Wir wählen den 1. und 2. Vorsitzenden und den Sportbeauftragten neu.",
+        preheader="Samstag, 10 Uhr im LSB. Wir wählen drei Vorstandsämter neu und stimmen über eine Satzungsergänzung zum Kinderschutz ab.",
         assets=(),
     ),
     "news": dict(
@@ -61,6 +73,14 @@ ISSUES = {
         subject="Feueralarm in der Halle am Südpark: Konsequenzen und Regeln",
         preheader="Zweimal in einer Woche musste die Feuerwehr ausrücken. Was passiert ist, was jetzt gilt und worum wir euch bitten.",
         assets=("bce-logo-header.png",),
+    ),
+    "dezember": dict(
+        slug="2026-12-neues-aus-dem-bcerfurt",
+        file="BCE_2026-12_Neues-aus-dem-bcerfurt",
+        campaign="2026-12-news",
+        subject="Neues aus dem #bcerfurt: Neujahrszock am 2. Januar",
+        preheader="Turnier in gemischten Teams in der Südparkhalle. Außerdem: Mitgliederversammlung am Samstag und Meet the Vorstand.",
+        assets=("bce-logo-header.png", "2026-12-meet-the-vorstand-theresia.jpg"),
     ),
 }
 CUR = {}   # wird in build() gesetzt
@@ -117,6 +137,15 @@ CAL_URL = gcal("Mitgliederversammlung BC Erfurt", "20261205T090000Z/20261205T110
                "Landessportbund Thüringen, Werner-Seelenbinder-Straße 1, 99096 Erfurt")
 MAPS_URL = maps("Landessportbund Thüringen, Werner-Seelenbinder-Straße 1, 99096 Erfurt")
 
+# Neujahrszock: Sa 02.01.2027, 10 bis 16 Uhr (MEZ = UTC+1)
+SUEDPARK = "Sporthalle am Südpark, Johann-Sebastian-Bach-Straße 7, 99096 Erfurt"
+ZOCK_CAL_URL = gcal("Neujahrszock BC Erfurt", "20270102T090000Z/20270102T150000Z",
+                    "Turnier in gemischten Teams. Jede Mannschaft übernimmt einen Beitrag, die Einteilung kommt über die Coaches.",
+                    SUEDPARK)
+INSTAGRAM_URL = "https://www.instagram.com/bcerfurt/"
+THERESIA_REEL_URL = "https://www.instagram.com/reel/DgNKZXHI86f/"
+TIKTOK_URL = "https://www.tiktok.com/@bcerfurt"
+
 # Ue40-Landesfinale: Sa 21.11.2026, 14 Uhr (MEZ = UTC+1), Ende geschaetzt 19:30 Uhr nach dem Finale
 UE40_ORT = "Fit-In, Osterlange 13, 99189 Elxleben"
 UE40_CAL_URL = gcal("Ü40-Landesfinale mit dem BC Erfurt", "20261121T130000Z/20261121T183000Z",
@@ -140,7 +169,7 @@ class B:
         self.mode = mode
 
     def asset(self, name, mime="image/jpeg"):
-        f = HERE / name
+        f = find_asset(name)
         if self.mode == "preview" and f.exists():
             return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
         return f"{IMG_BASE}/{name}"
@@ -198,6 +227,21 @@ class B:
                 f'<a href="{href}" target="_blank" style="font-family:{BODY};font-size:13px;line-height:16px;'
                 f'font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{BTN_TEXT};text-decoration:none;'
                 f'display:inline-block;">{label}</a></td></tr></table>')
+
+    def quote(self, txt):
+        t = self.t
+        return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr>'
+                f'<td width="{ACCENT_W}" bgcolor="{RED}" style="background:{RED};width:{ACCENT_W}px;font-size:1px;line-height:1px;">&nbsp;</td>'
+                f'<td bgcolor="{t["box"]}" style="background:{t["box"]};padding:16px 18px;font-family:{BODY};font-size:15px;line-height:23px;'
+                f'font-style:italic;color:{t["heading"]};">{txt}</td></tr></table>')
+
+    def numbered(self, items):
+        t = self.t
+        rows = "".join(
+            f'<tr><td valign="top" width="28" style="padding:10px 0 0 0;font-family:{BODY};font-size:15px;line-height:23px;font-weight:bold;color:{t["text"]};">{i}.</td>'
+            f'<td valign="top" style="padding:10px 0 0 0;font-family:{BODY};font-size:15px;line-height:23px;color:{t["text"]};">{x}</td></tr>'
+            for i, x in enumerate(items, 1))
+        return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{rows}</table>'
 
     def box(self, inner, top=GAP_BOX):
         return self.row(
@@ -268,6 +312,7 @@ def parts(b, t):
         "Entlastung des Vorstandes",
         "Wahlvorschläge",
         "Wahlen: 1. Vorsitzender, 2. Vorsitzender, Sportbeauftragter",
+        "Antrag des Vorstands auf Satzungsänderung: Ergänzung von § 2 (Zielsetzung) um Kinderschutz und Safe Sport Code",
         "Planung der Saison 2026/27",
         "Schlusswort",
     ]
@@ -297,16 +342,13 @@ def content_einladung(b, t):
     c = parts(b, t)
     return "".join([
         b.row(b.label("Mitgliederversammlung 2026") + b.h1("Einladung zur Mitglieder&shy;versammlung"), top=GAP_SECTION),
-        f'\n<tr><td style="padding:{GAP_BOX}px 0 0 0;"><img src="https://bcerfurt.de/images/gallery/foto-spiel-10.jpg" width="600" height="400" '
-        f'alt="Trainer und Spieler des BC Erfurt bei einer Teambesprechung in der Halle" '
-        f'style="display:block;width:100%;max-width:600px;height:auto;border:0;background:{t["box"]};'
-        f'font-family:{BODY};font-size:14px;line-height:20px;color:{t["muted"]};"></td></tr>',
         b.p("Liebe Mitglieder, liebe Eltern,", top=GAP_BOX),
         b.p("hiermit lädt der Vorstand euch herzlich zur Mitgliederversammlung 2026 des Basketball Club Erfurt e.V. ein. "
-            "Wir blicken auf das Vereinsjahr zurück, die Kassenwartin stellt den Kassenbericht vor, und wir wählen drei Vorstandsämter neu."),
+            "Wir blicken auf das Vereinsjahr zurück, die Kassenwartin stellt den Kassenbericht vor, und wir wählen drei Vorstandsämter neu. "
+            "Außerdem stimmen wir über eine Ergänzung unserer Satzung zum Kinderschutz ab."),
         b.box(c["fact"]),
         b.row(b.button(CAL_URL, "Im Kalender eintragen") +
-              b.ptag("Apple Kalender oder Outlook? " + b.a(ICS_URL, "Termin als Datei laden (.ics)"), size=13, color=t["muted"], top=10), top=GAP_BOX),
+              ("" if b.mode == "gmail" else b.ptag("Apple Kalender oder Outlook? " + b.a(ICS_URL, "Termin als Datei laden (.ics)"), size=13, color=t["muted"], top=10)), top=GAP_BOX),
         b.p("Ihr könnt nicht kommen? Dann kann euch ein anderes Mitglied mit schriftlicher Vollmacht vertreten. "
             "Die unterschriebene Vollmacht gibt euer Vertreter zu Beginn der Versammlung beim Vorstand ab.", size=14, top=GAP_BOX),
 
@@ -324,7 +366,37 @@ def content_einladung(b, t):
         b.p(f"Ihr möchtet kandidieren oder jemanden vorschlagen? Schreibt uns an {c['mail']}. "
             "Wahlvorschläge sind auch in der Versammlung selbst noch möglich."),
 
-        c["sig"]("Fragen zur Versammlung oder zu den Wahlen? Antwortet einfach auf diese E-Mail. Wir freuen uns auf euch!"),
+        b.divider(),
+        b.h2("Antrag auf Satzungs&shy;änderung: Kinderschutz"),
+        b.p("Der Vorstand beantragt, § 2 unserer Satzung (Zielsetzung) um einen Absatz zum Kinderschutz zu ergänzen. "
+            "Verein und Mitglieder verpflichten sich damit ausdrücklich zum Schutz von Kindern und Jugendlichen und bekennen sich "
+            "zum Safe Sport Code des Deutschen Olympischen Sportbundes."),
+        b.p("Der neue Absatz ist die verbindliche Grundlage für unser Kinderschutzkonzept, den Ehrenkodex und die Einsichtnahme "
+            "in erweiterte Führungszeugnisse. Ab 2029 fördert der Landessportbund Thüringen nur noch Vereine mit Schutzkonzept. "
+            "Vereinszweck, Paragrafen-Nummern und Mitgliedsrechte bleiben unverändert."),
+        b.box(b.kv_table([
+            ("Antragsteller", "Gesamter Vorstand des BCE (§ 16 der Satzung)"),
+            ("Gegenstand", "Ergänzung von § 2 (Zielsetzung) um einen Absatz"),
+            ("Mehrheit", "2/3 der anwesenden Mitglieder (§ 11 Nr. 2)"),
+        ], key_w=112, val_strong=False), top=GAP_BOX),
+        b.row(b.label("Beschlussvorschlag im Wortlaut") +
+              b.ptag("Die Mitgliederversammlung möge beschließen:", size=15) +
+              b.numbered([
+                  "§ 2 der Satzung (Zielsetzung) wird nach dem letzten Satz („Der Verein bezieht aktiv Stellung gegen jede verbale "
+                  "und nonverbale Form von Gewalt, Diskriminierung, Rassismus, Fremdenfeindlichkeit und Sexismus.“) um folgenden Absatz ergänzt:"
+                  + b.quote("„Der Verein und alle seine Mitglieder sind sich der hohen Verantwortung in der Arbeit mit Kindern und Jugendlichen bewusst "
+                            "und setzen sich aktiv für den Kinderschutz ein, verurteilen jede Form von Gewalt und "
+                            "sorgen mit einer wirksamen Präventionsarbeit und einer Kultur der Aufmerksamkeit für den Schutz von Kindern und Jugendlichen. "
+                            "Der Verein bekennt sich zum Safe Sport Code für den organisierten Sport des Deutschen Olympischen Sportbundes und zu dessen Ziel, "
+                            "alle Sportbeteiligten vor interpersonaler Gewalt in all ihren Erscheinungsformen zu schützen.“"),
+                  "Alle übrigen Bestimmungen bleiben unverändert. Die Änderung tritt mit Eintragung in das Vereinsregister in Kraft.",
+                  "Der Vorstand wird ermächtigt, redaktionelle Änderungen vorzunehmen, die Registergericht oder Finanzamt aus formalen Gründen verlangen.",
+              ]), top=GAP_BOX),
+        b.row(b.button(ANTRAG_URL, "Antrag mit Begründung (PDF)") +
+              b.ptag("Im PDF steht zusätzlich die vollständige Begründung des Vorstands.", size=13, color=t["muted"], top=10),
+              top=GAP_BOX),
+
+        c["sig"]("Fragen zur Versammlung, zu den Wahlen oder zum Antrag? Antwortet einfach auf diese E-Mail. Wir freuen uns auf euch!"),
     ])
 
 
@@ -513,7 +585,79 @@ def content_feueralarm(b, t):
     ])
 
 
-CONTENT = {"einladung": content_einladung, "news": content_news, "frauen": content_frauen, "feueralarm": content_feueralarm}
+def content_dezember(b, t):
+    c = parts(b, t)
+    sp = c["spacer"]
+    beitraege = [
+        ("Salate und Kuchen", "für das Buffet, damit alle über den Tag gut versorgt sind."),
+        ("Aufbau und Abbau", "die Halle morgens vorbereiten und nach dem Turnier wieder aufräumen."),
+        ("Catering und Standbetreuung", "Verkauf und Getränke während des Turniers."),
+    ]
+    rows = "".join(
+        f'<tr><td valign="top" width="40" style="{"border-top:1px solid " + t["line"] + ";" if i > 1 else ""}padding:14px 0;'
+        f'font-family:{HEAD};font-size:22px;line-height:24px;color:{RED};">{i:02d}</td>'
+        f'<td valign="top" style="{"border-top:1px solid " + t["line"] + ";" if i > 1 else ""}padding:14px 0;">'
+        f'<p style="margin:0;font-family:{BODY};font-size:16px;line-height:22px;font-weight:bold;color:{t["heading"]};">{head}</p>'
+        f'<p style="margin:4px 0 0 0;font-family:{BODY};font-size:15px;line-height:23px;color:{t["text"]};">{body}</p></td></tr>'
+        for i, (head, body) in enumerate(beitraege, 1))
+    beitrag_table = f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{rows}</table>'
+    zock_fact = b.kv_table([
+        ("Wann", "Samstag, 2. Januar 2027<br><span style=\"font-weight:normal;\">10:00 bis 16:00 Uhr</span>"),
+        ("Wo", b.a(maps(SUEDPARK), "Sporthalle am Südpark", bold=True, color=t["text"]) +
+               "<br><span style=\"font-weight:normal;\">Johann-Sebastian-Bach-Straße 7, 99096 Erfurt</span>"),
+        ("Wer", "<span style=\"font-weight:normal;\">Alle Mannschaften des BC Erfurt, gespielt wird in gemischten Teams</span>"),
+    ], key_w=72)
+    return "".join([
+        b.row(b.label("November 2026") + b.h1("Neues aus dem #bcerfurt"), top=GAP_SECTION),
+        b.p("Liebe Mitglieder, liebe Eltern,", top=GAP_BOX),
+        b.p("heute haben wir zwei Termine für euren Kalender und einen Tipp für Instagram und TikTok."),
+
+        b.h2("Neujahrszock am 2. Januar"),
+        b.p("Wir starten gemeinsam ins neue Jahr: Beim Neujahrszock spielen wir ein Turnier in gemischten Teams, "
+            "so wie schon beim letzten Neujahrszock."),
+        b.box(zock_fact),
+        b.row(b.button(ZOCK_CAL_URL, "Im Kalender eintragen"), top=GAP_BOX),
+
+        b.h2("Jede Mannschaft trägt etwas bei"),
+        b.p("Damit der Tag für alle gelingt, übernimmt jede Mannschaft einen kleinen Beitrag:"),
+        b.row(beitrag_table, top=8),
+        b.box(b.label("Bitte vormerken") + b.h3("Einteilung über die Coaches", level=2) +
+              b.ptag("Welche Mannschaft welchen Beitrag übernimmt, stimmen wir mit den Coaches ab. "
+                     "Die Einteilung bekommt ihr anschließend über eure Teams.", size=15, top=10) +
+              b.ptag("<strong>Haltet euch den 2. Januar bitte schon jetzt frei.</strong>", size=15, top=10),
+              top=GAP_BOX),
+
+        b.divider(),
+        b.box(b.label("Nächsten Samstag") + b.h3("Mitgliederversammlung am 5. Dezember", level=2) +
+              b.ptag("Samstag, 10:00 bis 12:00 Uhr, im Landessportbund Thüringen, Seminarraum 129, "
+                     "Werner-Seelenbinder-Straße 1, 99096 Erfurt.", size=15, top=10) +
+              b.ptag("Wir wählen den 1. Vorsitzenden, den 2. Vorsitzenden und den Sportbeauftragten neu und stimmen über "
+                     "eine Ergänzung unserer Satzung zum Kinderschutz ab. Dafür braucht es eine Zweidrittelmehrheit, "
+                     "deshalb zählt jede Stimme.", size=15, top=10) +
+              b.ptag("Für Mitglieder unter 18 Jahren stimmt ein Elternteil ab. Wer nicht kommen kann, lässt sich mit "
+                     "schriftlicher Vollmacht von einem anderen Mitglied vertreten.", size=15, top=10) +
+              sp + b.button(ANTRAG_URL, "Antrag lesen (PDF)") +
+              b.ptag(b.a(CAL_URL, "Termin in den Kalender eintragen"), size=13, color=t["muted"], top=10),
+              top=GAP_SECTION),
+
+        b.box(b.img("2026-12-meet-the-vorstand-theresia.jpg", 484, 363,
+                    "Theresia, Kassenwartin des BC Erfurt, lächelnd vor hellem Hintergrund") +
+              b.label("Instagram und TikTok") + b.h3("Meet the Vorstand", level=2) +
+              b.ptag("In unserer neuen Serie stellen wir euch nach und nach die Menschen in unserem Vorstand vor. "
+                     "In Folge 2 ist <strong>Theresia</strong> an der Reihe: Sie ist unsere Kassenwartin, kümmert sich um die "
+                     "Beitragseinzüge und gehört zu den ersten Mitgliedern des Vereins.", size=15, top=10) +
+              b.ptag("Im Video erzählt sie, wie wir einmal im Winter bis nach Halle gerutscht sind, nur um vor der Sporthalle zu hören, "
+                     "dass sie belegt ist. Und bei einer Frage musste sie passen. Welche, seht ihr am Ende.", size=15, top=10) +
+              sp + b.button(THERESIA_REEL_URL, "Video ansehen") +
+              b.ptag("Lieber TikTok? " + b.a(TIKTOK_URL, "Hier geht es zu @bcerfurt auf TikTok") + ".", size=13, color=t["muted"], top=10),
+              top=GAP_BLOCK),
+
+        c["sig"]("Fragen zum Neujahrszock oder zur Mitgliederversammlung? Antwortet einfach auf diese E-Mail. "
+                 "Wir sehen uns am 5. Dezember!"),
+    ])
+
+
+CONTENT = {"einladung": content_einladung, "news": content_news, "frauen": content_frauen, "feueralarm": content_feueralarm, "dezember": content_dezember}
 
 
 def build(key, issue, mode="send"):
@@ -583,6 +727,8 @@ def _typo(txt):
     txt = re.sub(r"(\d{5}) ([A-ZÄÖÜ][a-zäöüß]+)", r"\1&nbsp;\2", txt)
     txt = re.sub(r"\b([12]\.) (Vorsitz)", r"\1&nbsp;\2", txt)
     txt = re.sub(r"(\d) (€|%|Uhr|Jahren)", r"\1&nbsp;\2", txt)
+    txt = re.sub(r"§ (\d)", r"§&nbsp;\1", txt)
+    txt = re.sub(r"(Nr\.) (\d)", r"\1&nbsp;\2", txt)
     txt = txt.replace("Seminarraum 129", "Seminarraum&nbsp;129").replace("E-Mail", "E&#8209;Mail")
     return txt
 
@@ -615,20 +761,17 @@ ICS_FILES = {
 }
 
 if __name__ == "__main__":
+    # Einzige Designvorlage: wie die Mitteilung "Feueralarm" vom 13.11.2026 (Versandmodus "send")
+    # (Logo-PNG und Dateien aus assets/ im Repo weblokks/bce_newsletter, keine Web-Version, keine Titelbilder).
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else HERE / "out")
     only = sys.argv[2:] or list(ISSUES)
     key = "B"   # festgelegt: Hallenlicht
-    up = out / "upload" / "newsletter"
-    for d in (out / "versand", out / "vorschau", up):
-        d.mkdir(parents=True, exist_ok=True)
+    (out / "versand").mkdir(parents=True, exist_ok=True)
+    (out / "assets").mkdir(parents=True, exist_ok=True)
     for issue in only:
         meta = ISSUES[issue]
         (out / "versand" / f"{meta['file']}.html").write_text(build(key, issue, "send"), encoding="utf-8")
-        (out / "vorschau" / f"{meta['file']}_Vorschau.html").write_text(build(key, issue, "preview"), encoding="utf-8")
-        (up / f"{meta['slug']}.html").write_text(build(key, issue, "web"), encoding="utf-8")
-        (out / "versand" / f"{meta['file']}_Gmail-Kopiervorlage.html").write_text(build(key, issue, "gmail"), encoding="utf-8")
         for asset in meta["assets"]:
-            (up / asset).write_bytes((HERE / asset).read_bytes())
-    for name, data in ICS_FILES.items():
-        (up / name).write_bytes(data)
+            if find_asset(asset).exists():
+                (out / "assets" / asset).write_bytes(find_asset(asset).read_bytes())
     print("ok", out, only)
