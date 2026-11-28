@@ -41,6 +41,7 @@ ANTRAG_URL = "https://cms.p-ww8cu3.project.space/assets/c90998e8-76f8-4006-a12d-
 # rewe: (gesammelt, Ziel, Stand) je Ausgabe, damit alte Ausgaben beim Neubau unveraendert bleiben
 ISSUES = {
     "einladung": dict(
+        button="#EA2127",   # vor Dezember 2026: rote Buttons, so verschickt
         slug="2026-10-einladung-mitgliederversammlung",
         file="BCE_2026-11_Einladung-Mitgliederversammlung",
         campaign="2026-11-einladung-mv",
@@ -49,6 +50,7 @@ ISSUES = {
         assets=(),
     ),
     "news": dict(
+        button="#EA2127",   # vor Dezember 2026: rote Buttons, so verschickt
         slug="2026-10-neues-aus-dem-bcerfurt",
         file="BCE_2026-10_Neues-aus-dem-bcerfurt",
         campaign="2026-10-news",
@@ -58,6 +60,7 @@ ISSUES = {
         assets=("2026-10-musa.jpg", "bce-logo-header.png"),
     ),
     "frauen": dict(
+        button="#EA2127",   # vor Dezember 2026: rote Buttons, so verschickt
         slug="2026-10-neues-aus-dem-bcerfurt-frauenbasketball",
         file="BCE_2026-10_Neues-aus-dem-bcerfurt_Frauenbasketball",
         campaign="2026-10-frauenbasketball",
@@ -67,6 +70,7 @@ ISSUES = {
         assets=("2026-10-frauen.jpg", "2026-10-ue40.jpg", "bce-logo-header.png"),
     ),
     "feueralarm": dict(
+        button="#EA2127",   # vor Dezember 2026: rote Buttons, so verschickt
         slug="2026-11-feueralarm-suedpark",
         file="BCE_2026-11_Feueralarm-Halle-Suedpark",
         campaign="2026-11-feueralarm",
@@ -112,6 +116,7 @@ THEMES = {
               stripe="#11AFCC", scheme="light"),
 }
 RED, DARK, BTN_TEXT = "#EA2127", "#171717", "#FFFFFF"
+PINK = "#C5003E"   # BCE-Pink aus dem Corporate Design: Themenbalken
 
 
 def de(n):
@@ -222,8 +227,9 @@ class B:
         return self.row(self.ptag(html, size), top=top)
 
     def button(self, href, label):
+        bg = CUR.get("button", DARK)   # Standard Schwarz, alte Ausgaben setzen Rot
         return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
-                f'<td bgcolor="{RED}" style="background:{RED};border-radius:4px;padding:14px 22px;">'
+                f'<td bgcolor="{bg}" style="background:{bg};border-radius:4px;padding:14px 22px;">'
                 f'<a href="{href}" target="_blank" style="font-family:{BODY};font-size:13px;line-height:16px;'
                 f'font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{BTN_TEXT};text-decoration:none;'
                 f'display:inline-block;">{label}</a></td></tr></table>')
@@ -583,9 +589,6 @@ def content_feueralarm(b, t):
         c["sig"]("Der allergrößte Teil von euch verhält sich in der Halle einwandfrei. "
                  "Umso mehr ärgert es uns, dass einige wenige die Trainingszeiten aller gefährden."),
     ])
-
-
-PINK = "#C5003E"   # BCE-Pink aus dem Corporate Design (theme.ts)
 
 
 def topic(b, txt, top=GAP_SECTION):

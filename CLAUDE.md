@@ -46,7 +46,8 @@ Vor jeder Änderung an `build.py` sicherstellen, dass ältere Ausgaben unveränd
 Verbindlich ist die Mitteilung **„Feueralarm in der Halle am Südpark“ vom 13.11.2026** (`ausgaben/2026-11-feueralarm/`). Nur Versandmodus `send`, Theme `B` (Hallenlicht).
 
 * Cyan-Streifen, dunkler Kopf `#171717` mit Logo-PNG aus `assets/` und Claim „Ehrlich. Sportlich. Cool.“
-* Weiße Fläche: rotes Label über H1, Anrede „Liebe Mitglieder, liebe Eltern,“, Abschnitte mit H2, Boxen mit roter Kante links (Label, Zwischenüberschrift, Text, optional ein Button).
+* Weiße Fläche: rotes Label über H1, Anrede „Liebe Mitglieder, liebe Eltern,“, Boxen mit roter Kante links (Label, Zwischenüberschrift, Text, optional ein Button).
+* Seit Dezember 2026: Jedes Thema beginnt mit einem pinken Themenbalken `topic(b, "…")` (`#C5003E`), alle Buttons sind schwarz (`#171717`, Standard in `build.py`). Ältere Ausgaben tragen in `ISSUES` `button="#EA2127"`, damit sie byte-gleich bleiben. Vorlage: `content_dezember`.
 * Nummernlisten mit zweistelligen roten Nummern für Regeln, Tagesordnung, Aufgaben.
 * Abschluss: ein persönlicher Satz, „Sportliche Grüße“, **Alexander Hüller**, „1. Vorsitzender, für den Vorstand des BC Erfurt“.
 * Dunkler Fuß mit Links, Abmeldelink, Postanschrift, Impressum, Datenschutz.
