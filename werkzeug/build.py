@@ -79,8 +79,8 @@ ISSUES = {
         file="BCE_2026-12_Neues-aus-dem-bcerfurt",
         campaign="2026-12-news",
         subject="Neues aus dem #bcerfurt: Neujahrszock am 2. Januar",
-        preheader="Turnier in gemischten Teams in der Südparkhalle. Außerdem: Mitgliederversammlung am Samstag und Meet the Vorstand.",
-        assets=("bce-logo-header.png", "2026-12-meet-the-vorstand-theresia.jpg"),
+        preheader="Turnier in gemischten Teams. Außerdem: Mitgliederversammlung, Dank für REWE Scheine und pro optik.",
+        assets=("bce-logo-header.png", "2026-12-meet-the-vorstand-theresia.jpg", "2026-12-rewe-praemien.jpg"),
     ),
 }
 CUR = {}   # wird in build() gesetzt
@@ -400,8 +400,8 @@ def content_einladung(b, t):
     ])
 
 
-def prooptik_box(b, t, sp, label="Partner-Aktion · 8. bis 10. Dezember", hint=""):
-    return b.box(b.label(label) + b.h3("Gesundheitstage bei pro optik", level=2) +
+def prooptik_box(b, t, sp, label="Partner-Aktion · 8. bis 10. Dezember", hint="", head=True, top=GAP_BLOCK):
+    return b.box(b.label(label) + (b.h3("Gesundheitstage bei pro optik", level=2) if head else "") +
               b.ptag("Unser Partner pro optik lädt alle BCE-Mitglieder, ihre Familien und Freunde zu den Gesundheitstagen ein. "
                      "Vom <strong>8. bis 10. Dezember</strong>, jeweils 9:00 bis 18:00 Uhr, bekommt ihr in beiden Erfurter Filialen "
                      "einen professionellen Sehtest (ab 10 Jahren), eine Augeninnendruckmessung (ab 18 Jahren) und einen Hörtest.", size=15, top=10) +
@@ -412,7 +412,7 @@ def prooptik_box(b, t, sp, label="Partner-Aktion · 8. bis 10. Dezember", hint="
               b.ptag("<strong>Filialen:</strong> Bahnhofstraße 39 und Mainzerhofplatz 14, 99084 Erfurt. "
                      "Damit alles reibungslos läuft, bucht bitte vorab online einen Termin.", size=15, top=12) +
               (b.ptag(hint, size=15, top=10) if hint else "") +
-              sp + b.button(PROOPTIK_URL, "Termin buchen"), top=GAP_BLOCK)
+              sp + b.button(PROOPTIK_URL, "Termin buchen"), top=top)
 
 
 def content_news(b, t):
@@ -585,6 +585,17 @@ def content_feueralarm(b, t):
     ])
 
 
+PINK = "#C5003E"   # BCE-Pink aus dem Corporate Design (theme.ts)
+
+
+def topic(b, txt, top=GAP_SECTION):
+    """Themen-Überschrift: weiße H2 auf pinkem Balken, leitet jedes Thema ein."""
+    return b.row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+                 f'<td bgcolor="{PINK}" style="background:{PINK};padding:12px 16px;">'
+                 f'<h2 style="margin:0;font-family:{HEAD};font-size:24px;line-height:28px;font-weight:normal;'
+                 f'text-transform:uppercase;color:#FFFFFF;word-break:break-word;">{txt}</h2></td></tr></table>', top=top)
+
+
 def content_dezember(b, t):
     c = parts(b, t)
     sp = c["spacer"]
@@ -610,9 +621,9 @@ def content_dezember(b, t):
     return "".join([
         b.row(b.label("November 2026") + b.h1("Neues aus dem #bcerfurt"), top=GAP_SECTION),
         b.p("Liebe Mitglieder, liebe Eltern,", top=GAP_BOX),
-        b.p("heute haben wir zwei Termine für euren Kalender und einen Tipp für Instagram und TikTok."),
+        b.p("heute haben wir drei Termine für euren Kalender, einen Tipp für Instagram und TikTok und ein großes Dankeschön."),
 
-        b.h2("Neujahrszock am 2. Januar"),
+        topic(b, "Neujahrszock am 2. Januar"),
         b.p("Wir starten gemeinsam ins neue Jahr: Beim Neujahrszock spielen wir ein Turnier in gemischten Teams, "
             "so wie schon beim letzten Neujahrszock."),
         b.box(zock_fact),
@@ -627,8 +638,8 @@ def content_dezember(b, t):
               b.ptag("<strong>Haltet euch den 2. Januar bitte schon jetzt frei.</strong>", size=15, top=10),
               top=GAP_BOX),
 
-        b.divider(),
-        b.box(b.label("Nächsten Samstag") + b.h3("Mitgliederversammlung am 5. Dezember", level=2) +
+        topic(b, "Mitgliederversammlung am 5. Dezember"),
+        b.box(b.label("Nächsten Samstag") +
               b.ptag("Samstag, 10:00 bis 12:00 Uhr, im Landessportbund Thüringen, Seminarraum 129, "
                      "Werner-Seelenbinder-Straße 1, 99096 Erfurt.", size=15, top=10) +
               b.ptag("Wir wählen den 1. Vorsitzenden, den 2. Vorsitzenden und den Sportbeauftragten neu und stimmen über "
@@ -638,11 +649,12 @@ def content_dezember(b, t):
                      "schriftlicher Vollmacht von einem anderen Mitglied vertreten.", size=15, top=10) +
               sp + b.button(ANTRAG_URL, "Antrag lesen (PDF)") +
               b.ptag(b.a(CAL_URL, "Termin in den Kalender eintragen"), size=13, color=t["muted"], top=10),
-              top=GAP_SECTION),
+              top=GAP_BOX),
 
+        topic(b, "Meet the Vorstand"),
         b.box(b.img("2026-12-meet-the-vorstand-theresia.jpg", 484, 363,
                     "Theresia, Kassenwartin des BC Erfurt, lächelnd vor hellem Hintergrund") +
-              b.label("Instagram und TikTok") + b.h3("Meet the Vorstand", level=2) +
+              b.label("Instagram und TikTok") +
               b.ptag("In unserer neuen Serie stellen wir euch nach und nach die Menschen in unserem Vorstand vor. "
                      "In Folge 2 ist <strong>Theresia</strong> an der Reihe: Sie ist unsere Kassenwartin, kümmert sich um die "
                      "Beitragseinzüge und gehört zu den ersten Mitgliedern des Vereins.", size=15, top=10) +
@@ -650,7 +662,30 @@ def content_dezember(b, t):
                      "dass sie belegt ist. Und bei einer Frage musste sie passen. Welche, seht ihr am Ende.", size=15, top=10) +
               sp + b.button(THERESIA_REEL_URL, "Video ansehen") +
               b.ptag("Lieber TikTok? " + b.a(TIKTOK_URL, "Hier geht es zu @bcerfurt auf TikTok") + ".", size=13, color=t["muted"], top=10),
-              top=GAP_BLOCK),
+              top=GAP_BOX),
+
+        topic(b, "Danke für eure REWE Scheine"),
+        b.box(b.label("REWE Scheine für Vereine") +
+              b.ptag("Danke an alle Unterstützerinnen und Unterstützer, die für uns gesammelt, Scheine zugeordnet und "
+                     "Familie, Nachbarn und Kollegen gefragt haben.", size=15, top=10) +
+              b.ptag("Für die mobile Anzeigetafel hat es am Ende nicht ganz gereicht. Mit euren <strong>1.640 Vereinsscheinen</strong> "
+                     "haben wir aber fünf Ausstattungsprämien bestellt, die unseren Coaches im Training weiterhelfen:", size=15, top=10) +
+              '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>' +
+              b.kv_table([("Westen", "je ein 20er-Set Mannschaftswesten für Kinder und für Jugendliche"),
+                          ("Teller", "80 Markierungsteller"),
+                          ("Seile", "40 Gymnastikseile"),
+                          ("Pumpe", "ein mobiler Ballkompressor")],
+                         key_w=72, key_strong=True, val_strong=False) +
+              '<div style="height:16px;line-height:16px;font-size:1px;">&nbsp;</div>' +
+              b.img("2026-12-rewe-praemien.jpg", 484, 484,
+                    "Die vier Prämien: gelbe und schwarze Mannschaftswesten mit Tasche, ein Stapel bunter Markierungsteller, "
+                    "rote, blaue, grüne und gelbe Gymnastikseile und ein schwarzer Ballkompressor mit Zubehör",
+                    credit="Produktbilder: Prämienshop von REWE Scheine für Vereine"),
+              top=GAP_BOX),
+
+        topic(b, "Gesundheitstage bei pro optik"),
+        prooptik_box(b, t, sp, label="Erinnerung · 8. bis 10. Dezember", head=False,
+                     hint="Wer noch keinen Termin hat, bucht ihn bitte jetzt, damit pro optik gut planen kann.", top=GAP_BOX),
 
         c["sig"]("Fragen zum Neujahrszock oder zur Mitgliederversammlung? Antwortet einfach auf diese E-Mail. "
                  "Wir sehen uns am 5. Dezember!"),
