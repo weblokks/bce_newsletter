@@ -80,7 +80,7 @@ Verbindlich ist die Mitteilung **„Feueralarm in der Halle am Südpark“ vom 1
 | Halle Südpark | Sporthalle am Südpark, Johann-Sebastian-Bach-Straße 7, 99096 Erfurt |
 | LSB | Landessportbund Thüringen, Werner-Seelenbinder-Straße 1, 99096 Erfurt (Seminarraum 129) |
 
-Vorstand (Stand 11/2026, **nach der Mitgliederversammlung am 05.12.2026 aktualisieren**): 1. Vorsitzender Alexander Hüller, 2. Vorsitzender Marc Reimschüssel, Kassenwartin Theresia Piszczan, Schriftführer David Bretschneider, Sportbeauftragter Aaron Rommeley, Schiedsrichterbeauftragter Maximilian Paul Reymann. Rechnungsprüfer: Tanja Schäffner, Marko Fliege. Gewählt wird im Wechsel für je zwei Jahre (2025: Kassenwart, Schriftführer, Schiedsrichterbeauftragter, Rechnungsprüfer; 2026: 1. und 2. Vorsitz, Sportbeauftragter).
+Vorstand (Stand nach der Mitgliederversammlung am 05.12.2026, dort 1. und 2. Vorsitz und Sportbeauftragter wiedergewählt; die Satzungsänderung zum Kinderschutz in § 2 gilt mit Eintragung ins Vereinsregister): 1. Vorsitzender Alexander Hüller, 2. Vorsitzender Marc Reimschüssel, Kassenwartin Theresia Piszczan, Schriftführer David Bretschneider, Sportbeauftragter Aaron Rommeley, Schiedsrichterbeauftragter Maximilian Paul Reymann. Rechnungsprüfer: Tanja Schäffner, Marko Fliege. Gewählt wird im Wechsel für je zwei Jahre (2025: Kassenwart, Schriftführer, Schiedsrichterbeauftragter, Rechnungsprüfer; 2026: 1. und 2. Vorsitz, Sportbeauftragter).
 
 Satzung (Stand 2021), wichtig für Einladungen:
 * § 5: Vorstand aus sechs Ämtern, Amtszeit zwei Jahre.

@@ -86,6 +86,14 @@ ISSUES = {
         preheader="Turnier in gemischten Teams. Außerdem: Mitgliederversammlung, Dank für REWE Scheine und pro optik.",
         assets=("bce-logo-header.png", "2026-12-meet-the-vorstand-theresia.jpg", "2026-12-rewe-praemien.jpg"),
     ),
+    "jahresende": dict(
+        slug="2026-12-offenes-training-neujahrszock",
+        file="BCE_2026-12_Offenes-Training-Neujahrszock-Vorstand",
+        campaign="2026-12-jahresende",
+        subject="Offenes Training, Neujahrszock und Vorstand",
+        preheader="Dienstag, 15. Dezember: Basketball für Mädchen ab 16 und Frauen. Dazu alle Aufgaben für den Neujahrszock.",
+        assets=("bce-logo-header.png", "2026-12-offenes-training.jpg", "2026-12-vorstand-mv.jpg"),
+    ),
 }
 CUR = {}   # wird in build() gesetzt
 
@@ -161,6 +169,15 @@ DOMSPORTHALLE_MAPS_URL = maps("Domsporthalle Erfurt")
 FRAUEN_MAIL = f"mailto:{SENDER}?" + urllib.parse.urlencode(
     {"subject": "Probetraining Frauen-Basketball", "body": "Hallo, ich möchte gern beim Frauen-Basketball am Dienstag vorbeikommen."},
     quote_via=urllib.parse.quote)
+
+# Offenes Training Frauen: Di 15.12.2026, 19:15 bis 20:30 Uhr (MEZ = UTC+1), Domsporthalle
+TRAINING_CAL_URL = gcal("Offenes Training Basketball für Mädchen und Frauen", "20261215T180000Z/20261215T193000Z",
+                        "Treffpunkt 19:00 Uhr vor der Domsporthalle, Training 19:15 bis 20:30 Uhr. Offenes Training beim BC Erfurt für Mädchen ab 16 Jahren und Frauen mit Trainerin Elena. Keine Vorkenntnisse nötig.",
+                        "Domsporthalle Erfurt")
+SATZUNG_URL = "https://cms.p-ww8cu3.project.space/assets/b3bf636e-538b-4838-b4b1-53caf7c35fb7"
+ZOCK2_CAL_URL = gcal("Neujahrszock BC Erfurt", "20270102T090000Z/20270102T150000Z",
+                     "Halle öffnet 9:00 Uhr. Anmeldung aller Spielerinnen und Spieler vor Ort von 9:00 bis spätestens 9:30 Uhr. "
+                     "Turnier 10:00 bis 16:00 Uhr in gemischten Teams.", SUEDPARK)
 
 UNSUB = f"mailto:{SENDER}?" + urllib.parse.urlencode(
     {"subject": "Vereinsnews abbestellen", "body": "Bitte nehmt mich aus dem Verteiler der BCE Vereinsnews."},
@@ -695,7 +712,125 @@ def content_dezember(b, t):
     ])
 
 
-CONTENT = {"einladung": content_einladung, "news": content_news, "frauen": content_frauen, "feueralarm": content_feueralarm, "dezember": content_dezember}
+def numlist(b, t, items):
+    """Nummernliste mit zweistelligen roten Nummern (Regeln, Tagesordnung, Aufgaben)."""
+    rows = "".join(
+        f'<tr><td valign="top" width="40" style="{"border-top:1px solid " + t["line"] + ";" if i > 1 else ""}padding:12px 0;'
+        f'font-family:{HEAD};font-size:22px;line-height:24px;color:{RED};">{i:02d}</td>'
+        f'<td valign="top" style="{"border-top:1px solid " + t["line"] + ";" if i > 1 else ""}padding:12px 0;">'
+        f'<p style="margin:0;font-family:{BODY};font-size:16px;line-height:22px;font-weight:bold;color:{t["heading"]};">{head}</p>'
+        f'<p style="margin:2px 0 0 0;font-family:{BODY};font-size:15px;line-height:23px;color:{t["text"]};">{body}</p></td></tr>'
+        for i, (head, body) in enumerate(items, 1))
+    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{rows}</table>'
+
+
+def content_jahresende(b, t):
+    c = parts(b, t)
+    sp = c["spacer"]
+    s = t["text"]
+    aufgaben = [
+        ("U9 und U10", "Salate"),
+        ("U11 und U12", "Kuchen"),
+        ("U13", "herzhafte Snacks"),
+        ("U14", "süße Snacks"),
+        ("U15", "Betreuung des Catering-Stands"),
+        ("U16", "Limonaden und Säfte"),
+        ("U19", "Aufbau von 8:00 bis 10:00 Uhr"),
+        ("Herren 3", "Hot-Dog-Stand von 11:00 bis 14:00 Uhr"),
+        ("Herren 2 und Herren 1", "Abbau von 15:00 bis 17:00 Uhr"),
+        ("Damen", "Obst- und Gemüse-Snacks"),
+    ]
+    team = [
+        ("1", "U9 oder U10"), ("1", "U11 oder U12"), ("1", "U13 oder U14"), ("1", "U15 oder U16"),
+        ("1", "U19 oder Herren 3"), ("1", "Herren 2 oder Herren 1"), ("1", "Damen"),
+    ]
+    return "".join([
+        b.row(b.label("Dezember 2026") + b.h1("Neues aus dem #bcerfurt"), top=GAP_SECTION),
+        b.p("Liebe Mitglieder, liebe Eltern,", top=GAP_BOX),
+        b.p("zum Jahresende haben wir drei Themen für euch: ein offenes Training für Mädchen und Frauen, "
+            "alle Infos zum Neujahrszock und einen Rückblick auf unsere Mitgliederversammlung."),
+
+        topic(b, "Offenes Training am 15. Dezember"),
+        b.box(b.img("2026-12-offenes-training.jpg", 484, 484,
+                    "Basketballerin im weißen Erfurt-Trikot mit dem Ball in der Hand in einer hellen Sporthalle mit Holzwänden",
+                    credit="Foto: PIARAZZI") +
+              b.label("Für Mädchen ab 16 und Frauen") +
+              b.ptag("Ihr wolltet Basketball schon immer mal ausprobieren? Dann kommt zu unserem offenen Training. "
+                     "Ob ihr nur zuschauen, es ausprobieren oder direkt mitmachen möchtet: Alle Interessierten sind herzlich eingeladen.", size=15, top=10) +
+              b.ptag("Vorkenntnisse braucht ihr keine, nur Lust darauf. Das Training ist ein geschützter Raum für Mädchen ab 16 Jahren "
+                     "und Frauen, geleitet von unserer Trainerin <strong>Elena</strong>.", size=15, top=10) +
+              '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>' +
+              b.kv_table([
+                  ("Wann", "Dienstag, 15. Dezember 2026<br><span style=\"font-weight:normal;\">19:15 bis 20:30 Uhr</span>"),
+                  ("Treffpunkt", "19:00 Uhr<br><span style=\"font-weight:normal;\">vor der Domsporthalle</span>"),
+                  ("Wo", b.a(DOMSPORTHALLE_MAPS_URL, "Domsporthalle Erfurt", bold=True, color=s)),
+                  ("Für", "Mädchen ab 16 Jahren und Frauen"),
+                  ("Trainerin", "Elena Faytelson"),
+              ], key_w=88) +
+              b.ptag("Sagt es gern weiter an Freundinnen, Mütter, Töchter und Kolleginnen.", size=15, top=12) +
+              sp + b.button(TRAINING_CAL_URL, "Im Kalender eintragen") +
+              b.ptag("Fragen vorab? " + b.a(FRAUEN_MAIL, "Schreibt uns eine E-Mail") + ".", size=13, color=t["muted"], top=10),
+              top=GAP_BOX),
+
+        topic(b, "Neujahrszock am 2. Januar"),
+        b.p("Wir starten gemeinsam ins neue Jahr. Beim Neujahrszock spielen alle Mannschaften des BC Erfurt "
+            "zusammen ein Turnier in gemischten Teams."),
+        b.box(b.kv_table([
+            ("Wann", "Samstag, 2. Januar 2027<br><span style=\"font-weight:normal;\">10:00 bis 16:00 Uhr, Halle öffnet um 9:00 Uhr</span>"),
+            ("Wo", b.a(maps(SUEDPARK), "Sporthalle am Südpark", bold=True, color=s) +
+                   "<br><span style=\"font-weight:normal;\">Johann-Sebastian-Bach-Straße 7, 99096 Erfurt</span>"),
+            ("Wer", "<span style=\"font-weight:normal;\">Alle Mannschaften des BC Erfurt</span>"),
+        ], key_w=72) + sp + b.button(ZOCK2_CAL_URL, "Im Kalender eintragen")),
+        b.box(b.label("Wichtig") + b.h3("Anmeldung vor Ort bis 9:30 Uhr", level=2) +
+              b.ptag("Alle Spielerinnen und Spieler melden sich am Turniertag vor Ort an, "
+                     "und zwar <strong>von 9:00 bis spätestens 9:30 Uhr</strong>. Nur so können wir die Teams rechtzeitig einteilen.",
+                     size=15, top=10)),
+
+        b.h2("So werden die Teams gemischt"),
+        b.p("Jedes Team hat sieben Spielerinnen und Spieler, aus jeder Altersgruppe eine oder einen:"),
+        b.row(b.kv_table(team, key_w=40, key_strong=True, val_strong=False), top=8),
+        b.p("Ein- und ausgewechselt wird immer altersgerecht. So stehen sich auf dem Platz stets faire Paarungen gegenüber."),
+
+        b.h2("Jede Mannschaft trägt etwas bei"),
+        b.p("Damit der Tag für alle gelingt, übernimmt jede Mannschaft eine Aufgabe:"),
+        b.row(numlist(b, t, aufgaben), top=8),
+
+        topic(b, "Unser Vorstand ist gewählt"),
+        b.box(b.img("2026-12-vorstand-mv.jpg", 484, 363,
+                    "Vier Mitglieder des Vorstands sitzen mit Laptops am Tisch vor der Versammlung im Seminarraum") +
+              b.label("Mitgliederversammlung am 5. Dezember") +
+              b.ptag("Danke an alle, die dabei waren. Alles ist wie geplant gelaufen: Wir haben den 1. Vorsitzenden, "
+                     "den 2. Vorsitzenden und den Sportbeauftragten gewählt und die Ergänzung unserer Satzung zum "
+                     "Kinderschutz beschlossen.", size=15, top=10) +
+              '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>' +
+              b.kv_table([
+                  ("1. Vorsitzender", "Alexander Hüller"),
+                  ("2. Vorsitzender", "Marc Reimschüssel"),
+                  ("Sportbeauftragter", "Aaron Rommeley"),
+                  ("Kassenwartin", "Theresia Piszczan"),
+                  ("Schriftführer", "David Bretschneider"),
+                  ("Schiedsrichter&shy;beauftragter", "Maximilian Paul Reymann"),
+              ], key_w=120) +
+              b.ptag("Die neue Satzung gilt, sobald sie in das Vereinsregister eingetragen ist.", size=15, top=12) +
+              sp + b.button(SATZUNG_URL, "Neue Satzung lesen (PDF)"),
+              top=GAP_BOX),
+
+        b.h2("Das Jahr 2025 in Zahlen"),
+        b.p("Im Geschäftsbericht hat der Vorstand auf das Jahr 2025 zurückgeschaut. Das Wichtigste in Kürze:"),
+        b.row(b.kv_table([
+            ("+9.836 €", "Jahresergebnis 2025, unsere Kasse ist stärker als in den Jahren davor"),
+            ("312", "Mitglieder aktuell, nach 285 Ende 2025"),
+            ("14", "Mannschaften in der Saison 2025/2026"),
+            ("2×", "Thüringer Meister: Ü40 Damen und Ü40 Herren"),
+            ("12", "Trainerinnen und Trainer bei der Fortbildung, 10.784,70 € für Fortbildung, so viel wie nie zuvor"),
+        ], key_w=96, key_strong=True, val_strong=False), top=8),
+
+        c["sig"]("Wir freuen uns auf euch am 15. Dezember in der Domsporthalle und am 2. Januar in der Südparkhalle. "
+                 "Habt schöne Feiertage!"),
+    ])
+
+
+CONTENT = {"einladung": content_einladung, "news": content_news, "frauen": content_frauen, "feueralarm": content_feueralarm, "dezember": content_dezember, "jahresende": content_jahresende}
 
 
 def build(key, issue, mode="send"):
