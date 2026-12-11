@@ -750,11 +750,11 @@ def content_jahresende(b, t):
         b.p("zum Jahresende haben wir drei Themen für euch: ein offenes Training für Mädchen und Frauen, "
             "alle Infos zum Neujahrszock und einen Rückblick auf unsere Mitgliederversammlung."),
 
-        topic(b, "Offenes Training am 15. Dezember"),
+        topic(b, "Exklusiv für Mädchen und Frauen"),
         b.box(b.img("2026-12-offenes-training.jpg", 484, 484,
                     "Basketballerin im weißen Erfurt-Trikot mit dem Ball in der Hand in einer hellen Sporthalle mit Holzwänden",
                     credit="Foto: PIARAZZI") +
-              b.label("Für Mädchen ab 16 und Frauen") +
+              b.label("Offenes Training am Dienstag, 15. Dezember") +
               b.ptag("Ihr wolltet Basketball schon immer mal ausprobieren? Dann kommt zu unserem offenen Training. "
                      "Ob ihr nur zuschauen, es ausprobieren oder direkt mitmachen möchtet: Alle Interessierten sind herzlich eingeladen.", size=15, top=10) +
               b.ptag("Vorkenntnisse braucht ihr keine, nur Lust darauf. Das Training ist ein geschützter Raum für Mädchen ab 16 Jahren "
