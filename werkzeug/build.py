@@ -755,8 +755,9 @@ def content_jahresende(b, t):
                     "Basketballerin im weißen Erfurt-Trikot mit dem Ball in der Hand in einer hellen Sporthalle mit Holzwänden",
                     credit="Foto: PIARAZZI") +
               b.label("Offenes Training am Dienstag, 15. Dezember") +
-              b.ptag("Ihr wolltet Basketball schon immer mal ausprobieren? Dann kommt zu unserem offenen Training. "
-                     "Ob ihr nur zuschauen, es ausprobieren oder direkt mitmachen möchtet: Alle Interessierten sind herzlich eingeladen.", size=15, top=10) +
+              b.ptag("Sonst steht ihr am Spielfeldrand und feuert eure Kinder an. Jetzt seid ihr selbst dran: "
+                     "Das offene Training ist die Gelegenheit für <strong>Mütter und große Schwestern</strong>, "
+                     "Basketball zum ersten Mal selbst auszuprobieren.", size=15, top=10) +
               b.ptag("Vorkenntnisse braucht ihr keine, nur Lust darauf. Das Training ist ein geschützter Raum für Mädchen ab 16 Jahren "
                      "und Frauen, geleitet von unserer Trainerin <strong>Elena</strong>.", size=15, top=10) +
               '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>' +
@@ -767,7 +768,8 @@ def content_jahresende(b, t):
                   ("Für", "Mädchen ab 16 Jahren und Frauen"),
                   ("Trainerin", "Elena Faytelson"),
               ], key_w=88) +
-              b.ptag("Sagt es gern weiter an Freundinnen, Mütter, Töchter und Kolleginnen.", size=15, top=12) +
+              b.ptag("Sagt es gern weiter an Freundinnen und Kolleginnen. Alle Infos zum Teilen stehen unter "
+                     + b.a("https://maedchen.bcerfurt.de", "maedchen.bcerfurt.de", bold=True, color=s) + ".", size=15, top=12) +
               sp + b.button(TRAINING_CAL_URL, "Im Kalender eintragen") +
               b.ptag("Fragen vorab? " + b.a(FRAUEN_MAIL, "Schreibt uns eine E-Mail") + ".", size=13, color=t["muted"], top=10),
               top=GAP_BOX),
